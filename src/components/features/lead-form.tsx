@@ -13,7 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useCollection } from "@/hooks/use-storage";
 import { LEAD_SOURCE, LEAD_STAGES } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
@@ -169,28 +175,36 @@ export function LeadFormDialog({
             </Field>
             <Field label="Stage" htmlFor="l-stage">
               <Select
-                id="l-stage"
                 value={form.stage}
-                onChange={(e) => set("stage", e.target.value)}
+                onValueChange={(v) => set("stage", v)}
               >
-                {LEAD_STAGES.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
+                <SelectTrigger id="l-stage">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LEAD_STAGES.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Source" htmlFor="l-source">
               <Select
-                id="l-source"
                 value={form.source}
-                onChange={(e) => set("source", e.target.value)}
+                onValueChange={(v) => set("source", v)}
               >
-                {Object.entries(LEAD_SOURCE).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
+                <SelectTrigger id="l-source">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(LEAD_SOURCE).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>
+                      {v}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Estimated value ($)" htmlFor="l-value">
@@ -205,16 +219,22 @@ export function LeadFormDialog({
             </Field>
             <Field label="Assigned to" htmlFor="l-assignee">
               <Select
-                id="l-assignee"
-                value={form.assignedTo}
-                onChange={(e) => set("assignedTo", e.target.value)}
+                value={form.assignedTo || "__unassigned__"}
+                onValueChange={(v) =>
+                  set("assignedTo", v === "__unassigned__" ? "" : v)
+                }
               >
-                <option value="">Unassigned</option>
-                {team.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+                <SelectTrigger id="l-assignee">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__unassigned__">Unassigned</SelectItem>
+                  {team.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Notes" className="sm:col-span-2">

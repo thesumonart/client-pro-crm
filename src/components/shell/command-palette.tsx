@@ -136,6 +136,7 @@ export function CommandPalette() {
   const router = useRouter();
   const [mounted, setMounted] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const [debouncedQuery, setDebouncedQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
   const listRef = React.useRef<HTMLDivElement>(null);
 
@@ -154,12 +155,18 @@ export function CommandPalette() {
   React.useEffect(() => {
     if (commandOpen) {
       setQuery("");
+      setDebouncedQuery("");
       setActive(0);
     }
   }, [commandOpen]);
 
+  React.useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query), 150);
+    return () => clearTimeout(t);
+  }, [query]);
+
   const results = React.useMemo<Result[]>(() => {
-    const q = query.trim().toLowerCase();
+    const q = debouncedQuery.trim().toLowerCase();
     if (!q) return [...QUICK_ACTIONS, ...QUICK_LINKS];
     const out: Result[] = [];
     const push = (arr: Result[]) => out.push(...arr);
@@ -250,7 +257,7 @@ export function CommandPalette() {
     );
     push(QUICK_LINKS.filter((l) => l.label.toLowerCase().includes(q)));
     return out;
-  }, [query, customers, leads, deals, tasks, documents, team]);
+  }, [debouncedQuery, customers, leads, deals, tasks, documents, team]);
 
   const grouped = React.useMemo(() => {
     const map = new Map<string, Result[]>();
@@ -350,7 +357,7 @@ export function CommandPalette() {
             <div className="flex flex-col items-center gap-2 py-10 text-center">
               <Search className="size-6 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                No results for “{query}”
+                No results for “{debouncedQuery}”
               </p>
             </div>
           )}

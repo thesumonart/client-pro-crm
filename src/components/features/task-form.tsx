@@ -13,8 +13,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/calendar";
 import { MultiSelect } from "@/components/ui/multi-select";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useCollection } from "@/hooks/use-storage";
 import { TASK_PRIORITY, TASK_STATUS } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
@@ -144,50 +151,62 @@ export function TaskFormDialog({
             </Field>
             <Field label="Status" htmlFor="t-status">
               <Select
-                id="t-status"
                 value={form.status}
-                onChange={(e) => set("status", e.target.value)}
+                onValueChange={(v) => set("status", v)}
               >
-                {TASK_STATUS.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
+                <SelectTrigger id="t-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TASK_STATUS.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Priority" htmlFor="t-priority">
               <Select
-                id="t-priority"
                 value={form.priority}
-                onChange={(e) => set("priority", e.target.value)}
+                onValueChange={(v) => set("priority", v)}
               >
-                {Object.entries(TASK_PRIORITY).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v.label}
-                  </option>
-                ))}
+                <SelectTrigger id="t-priority">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(TASK_PRIORITY).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>
+                      {v.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
-            <Field label="Due date" htmlFor="t-due">
-              <Input
-                id="t-due"
-                type="date"
+            <Field label="Due date">
+              <DatePicker
                 value={form.dueDate}
-                onChange={(e) => set("dueDate", e.target.value)}
+                onChange={(v) => set("dueDate", v)}
               />
             </Field>
             <Field label="Assigned to" htmlFor="t-assignee">
               <Select
-                id="t-assignee"
-                value={form.assignedTo}
-                onChange={(e) => set("assignedTo", e.target.value)}
+                value={form.assignedTo || "__unassigned__"}
+                onValueChange={(v) =>
+                  set("assignedTo", v === "__unassigned__" ? "" : v)
+                }
               >
-                <option value="">Unassigned</option>
-                {team.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+                <SelectTrigger id="t-assignee">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__unassigned__">Unassigned</SelectItem>
+                  {team.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Labels" className="sm:col-span-2">

@@ -39,7 +39,13 @@ import {
 import { NoResults } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Progress, Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -53,6 +59,7 @@ import {
 import { Tabs } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { useCollection } from "@/hooks/use-storage";
+import { useDebounce } from "@/hooks/use-debounce";
 import { TEAM_ROLE } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
 import type { TeamMember, TeamRole } from "@/lib/types";
@@ -67,7 +74,11 @@ export default function TeamPage() {
     remove,
   } = useCollection<TeamMember>(KEYS.team);
   const [view, setView] = React.useState<"grid" | "table">("grid");
+  const [searchInput, setSearchInput] = React.useState("");
   const [query, setQuery] = React.useState("");
+  const debouncedSearch = useDebounce(searchInput, 300);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional
+  React.useEffect(() => { setQuery(debouncedSearch); }, [debouncedSearch]);
   const [roleFilter, setRoleFilter] = React.useState<TeamRole | "all">("all");
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<TeamMember | null>(null);
@@ -150,23 +161,27 @@ export default function TeamPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 items-center gap-2">
           <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search team…"
             startIcon={<Search />}
             className="sm:max-w-xs"
           />
           <Select
             value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value as TeamRole | "all")}
-            className="w-36"
+            onValueChange={(v) => setRoleFilter(v as TeamRole | "all")}
           >
-            <option value="all">All roles</option>
-            {(Object.keys(TEAM_ROLE) as TeamRole[]).map((r) => (
-              <option key={r} value={r}>
-                {TEAM_ROLE[r].label}
-              </option>
-            ))}
+            <SelectTrigger className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All roles</SelectItem>
+              {(Object.keys(TEAM_ROLE) as TeamRole[]).map((r) => (
+                <SelectItem key={r} value={r}>
+                  {TEAM_ROLE[r].label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </div>
         <Tabs
@@ -517,17 +532,21 @@ function MemberFormDialog({
             </Field>
             <Field label="Role" htmlFor="m-role">
               <Select
-                id="m-role"
                 value={form.role}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, role: e.target.value as TeamRole }))
+                onValueChange={(v) =>
+                  setForm((f) => ({ ...f, role: v as TeamRole }))
                 }
               >
-                {(Object.keys(TEAM_ROLE) as TeamRole[]).map((r) => (
-                  <option key={r} value={r}>
-                    {TEAM_ROLE[r].label}
-                  </option>
-                ))}
+                <SelectTrigger id="m-role">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(TEAM_ROLE) as TeamRole[]).map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {TEAM_ROLE[r].label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
           </div>

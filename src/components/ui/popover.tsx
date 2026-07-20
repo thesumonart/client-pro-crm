@@ -8,6 +8,7 @@ export function Popover({
   trigger,
   children,
   align = "start",
+  side = "bottom",
   className,
   open: controlledOpen,
   onOpenChange,
@@ -15,6 +16,7 @@ export function Popover({
   trigger: React.ReactNode;
   children: React.ReactNode | ((close: () => void) => React.ReactNode);
   align?: "start" | "end" | "center";
+  side?: "top" | "bottom";
   className?: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -36,6 +38,8 @@ export function Popover({
         ? "left-1/2 -translate-x-1/2"
         : "left-0";
 
+  const sideClass = side === "top" ? "bottom-full mb-1.5" : "mt-1.5";
+
   return (
     <div ref={ref} className="relative inline-block">
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}
@@ -45,8 +49,9 @@ export function Popover({
       {open && (
         <div
           className={cn(
-            "absolute z-40 mt-1.5 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg",
+            "absolute z-40 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg",
             "motion-safe:animate-[enter_150ms_ease-out]",
+            sideClass,
             alignClass,
             className,
           )}

@@ -13,7 +13,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/calendar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useCollection } from "@/hooks/use-storage";
 import { DEAL_STAGES } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
@@ -144,16 +151,22 @@ export function DealFormDialog({
             </Field>
             <Field label="Customer" htmlFor="d-cust">
               <Select
-                id="d-cust"
-                value={form.customerId}
-                onChange={(e) => set("customerId", e.target.value)}
+                value={form.customerId || "__none__"}
+                onValueChange={(v) =>
+                  set("customerId", v === "__none__" ? "" : v)
+                }
               >
-                <option value="">No customer</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} — {c.company}
-                  </option>
-                ))}
+                <SelectTrigger id="d-cust">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">No customer</SelectItem>
+                  {customers.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name} — {c.company}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field
@@ -174,15 +187,19 @@ export function DealFormDialog({
             </Field>
             <Field label="Stage" htmlFor="d-stage">
               <Select
-                id="d-stage"
                 value={form.stage}
-                onChange={(e) => onStageChange(e.target.value as DealStage)}
+                onValueChange={(v) => onStageChange(v as DealStage)}
               >
-                {DEAL_STAGES.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
+                <SelectTrigger id="d-stage">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DEAL_STAGES.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Probability (%)" htmlFor="d-prob">
@@ -195,26 +212,30 @@ export function DealFormDialog({
                 onChange={(e) => set("probability", e.target.value)}
               />
             </Field>
-            <Field label="Expected close date" htmlFor="d-close">
-              <Input
-                id="d-close"
-                type="date"
+            <Field label="Expected close date">
+              <DatePicker
                 value={form.closingDate}
-                onChange={(e) => set("closingDate", e.target.value)}
+                onChange={(v) => set("closingDate", v)}
               />
             </Field>
             <Field label="Assigned to" htmlFor="d-assignee">
               <Select
-                id="d-assignee"
-                value={form.assignedTo}
-                onChange={(e) => set("assignedTo", e.target.value)}
+                value={form.assignedTo || "__unassigned__"}
+                onValueChange={(v) =>
+                  set("assignedTo", v === "__unassigned__" ? "" : v)
+                }
               >
-                <option value="">Unassigned</option>
-                {team.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+                <SelectTrigger id="d-assignee">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__unassigned__">Unassigned</SelectItem>
+                  {team.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
           </div>

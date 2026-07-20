@@ -14,7 +14,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { MultiSelect } from "@/components/ui/multi-select";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useCollection } from "@/hooks/use-storage";
 import { CUSTOMER_STATUS } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
@@ -227,31 +233,39 @@ export function CustomerFormDialog({
             </Field>
             <Field label="Status" htmlFor="c-status">
               <Select
-                id="c-status"
                 value={form.status}
-                onChange={(e) =>
-                  set("status", e.target.value as CustomerStatus)
-                }
+                onValueChange={(v) => set("status", v as CustomerStatus)}
               >
-                {Object.entries(CUSTOMER_STATUS).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v.label}
-                  </option>
-                ))}
+                <SelectTrigger id="c-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(CUSTOMER_STATUS).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>
+                      {v.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Assigned to" htmlFor="c-assignee">
               <Select
-                id="c-assignee"
-                value={form.assignedTo}
-                onChange={(e) => set("assignedTo", e.target.value)}
+                value={form.assignedTo || "__unassigned__"}
+                onValueChange={(v) =>
+                  set("assignedTo", v === "__unassigned__" ? "" : v)
+                }
               >
-                <option value="">Unassigned</option>
-                {team.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
+                <SelectTrigger id="c-assignee">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__unassigned__">Unassigned</SelectItem>
+                  {team.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Lifetime value ($)" htmlFor="c-value">

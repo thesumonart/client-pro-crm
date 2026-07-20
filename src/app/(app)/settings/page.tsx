@@ -36,7 +36,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useLocalValue } from "@/hooks/use-storage";
@@ -175,34 +181,49 @@ function GeneralSettings() {
           <Field label="Timezone">
             <Select
               value={form.timezone}
-              onChange={(e) => setForm({ ...form, timezone: e.target.value })}
+              onValueChange={(v) => setForm({ ...form, timezone: v })}
             >
-              <option value="America/New_York">Eastern (ET)</option>
-              <option value="America/Chicago">Central (CT)</option>
-              <option value="America/Denver">Mountain (MT)</option>
-              <option value="America/Los_Angeles">Pacific (PT)</option>
-              <option value="Europe/London">London (GMT)</option>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="America/New_York">Eastern (ET)</SelectItem>
+                <SelectItem value="America/Chicago">Central (CT)</SelectItem>
+                <SelectItem value="America/Denver">Mountain (MT)</SelectItem>
+                <SelectItem value="America/Los_Angeles">Pacific (PT)</SelectItem>
+                <SelectItem value="Europe/London">London (GMT)</SelectItem>
+              </SelectContent>
             </Select>
           </Field>
           <Field label="Date format">
             <Select
               value={form.dateFormat}
-              onChange={(e) => setForm({ ...form, dateFormat: e.target.value })}
+              onValueChange={(v) => setForm({ ...form, dateFormat: v })}
             >
-              <option value="MMM D, YYYY">MMM D, YYYY</option>
-              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-              <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-              <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="MMM D, YYYY">MMM D, YYYY</SelectItem>
+                <SelectItem value="DD/MM/YYYY">DD/MM/YYYY</SelectItem>
+                <SelectItem value="MM/DD/YYYY">MM/DD/YYYY</SelectItem>
+                <SelectItem value="YYYY-MM-DD">YYYY-MM-DD</SelectItem>
+              </SelectContent>
             </Select>
           </Field>
           <Field label="Currency">
             <Select
               value={form.currency}
-              onChange={(e) => setForm({ ...form, currency: e.target.value })}
+              onValueChange={(v) => setForm({ ...form, currency: v })}
             >
-              <option value="USD">USD ($)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="USD">USD ($)</SelectItem>
+                <SelectItem value="EUR">EUR (€)</SelectItem>
+                <SelectItem value="GBP">GBP (£)</SelectItem>
+              </SelectContent>
             </Select>
           </Field>
         </div>
@@ -668,16 +689,21 @@ function LanguageSettings() {
         <Field label="Language" className="max-w-xs">
           <Select
             value={settings.language}
-            onChange={(e) => {
-              setSettings({ ...settings, language: e.target.value });
+            onValueChange={(v) => {
+              setSettings({ ...settings, language: v });
               toast.success("Language updated");
             }}
           >
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="fr">Français</option>
-            <option value="de">Deutsch</option>
-            <option value="pt">Português</option>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="en">English</SelectItem>
+              <SelectItem value="es">Español</SelectItem>
+              <SelectItem value="fr">Français</SelectItem>
+              <SelectItem value="de">Deutsch</SelectItem>
+              <SelectItem value="pt">Português</SelectItem>
+            </SelectContent>
           </Select>
         </Field>
       </CardContent>
@@ -779,19 +805,29 @@ function OrganizationSettings() {
             <Input defaultValue={settings.general.companyName} />
           </Field>
           <Field label="Industry">
-            <Select defaultValue="tech">
-              <option value="tech">Technology</option>
-              <option value="retail">Retail</option>
-              <option value="finance">Finance</option>
-              <option value="health">Healthcare</option>
+            <Select defaultValue="tech" onValueChange={() => {}}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="tech">Technology</SelectItem>
+                <SelectItem value="retail">Retail</SelectItem>
+                <SelectItem value="finance">Finance</SelectItem>
+                <SelectItem value="health">Healthcare</SelectItem>
+              </SelectContent>
             </Select>
           </Field>
           <Field label="Team size">
-            <Select defaultValue="10-50">
-              <option>1-10</option>
-              <option>10-50</option>
-              <option>50-200</option>
-              <option>200+</option>
+            <Select defaultValue="10-50" onValueChange={() => {}}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1-10">1-10</SelectItem>
+                <SelectItem value="10-50">10-50</SelectItem>
+                <SelectItem value="50-200">50-200</SelectItem>
+                <SelectItem value="200+">200+</SelectItem>
+              </SelectContent>
             </Select>
           </Field>
           <Field label="Website">

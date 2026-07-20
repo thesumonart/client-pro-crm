@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { DateTimePicker } from "@/components/ui/calendar";
 import {
   Dialog,
   DialogBody,
@@ -13,7 +14,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { EVENT_TYPE } from "@/lib/constants";
 import type { CalendarEvent, EventType } from "@/lib/types";
 import { uid } from "@/lib/utils";
@@ -129,15 +136,19 @@ export function EventFormDialog({
             </Field>
             <Field label="Type" htmlFor="e-type">
               <Select
-                id="e-type"
                 value={form.type}
-                onChange={(e) => set("type", e.target.value)}
+                onValueChange={(v) => set("type", v)}
               >
-                {Object.entries(EVENT_TYPE).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v.label}
-                  </option>
-                ))}
+                <SelectTrigger id="e-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(EVENT_TYPE).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>
+                      {v.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
             <Field label="Location" htmlFor="e-loc">
@@ -148,20 +159,16 @@ export function EventFormDialog({
                 placeholder="Zoom / Office"
               />
             </Field>
-            <Field label="Starts" htmlFor="e-start">
-              <Input
-                id="e-start"
-                type="datetime-local"
+            <Field label="Starts">
+              <DateTimePicker
                 value={form.start}
-                onChange={(e) => set("start", e.target.value)}
+                onChange={(v) => set("start", v)}
               />
             </Field>
-            <Field label="Ends" htmlFor="e-end">
-              <Input
-                id="e-end"
-                type="datetime-local"
+            <Field label="Ends">
+              <DateTimePicker
                 value={form.end}
-                onChange={(e) => set("end", e.target.value)}
+                onChange={(v) => set("end", v)}
               />
             </Field>
             <Field label="Description" className="sm:col-span-2">

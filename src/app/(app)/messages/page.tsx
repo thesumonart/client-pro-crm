@@ -24,6 +24,7 @@ import { Popover } from "@/components/ui/popover";
 import { toast } from "@/components/ui/toast";
 import { useTeamMap } from "@/hooks/use-crm";
 import { useCollection } from "@/hooks/use-storage";
+import { useDebounce } from "@/hooks/use-debounce";
 import { KEYS } from "@/lib/storage";
 import type { ChatMessage, Conversation } from "@/lib/types";
 import { cn, timeAgo, uid } from "@/lib/utils";
@@ -68,7 +69,11 @@ export default function MessagesPage() {
 
   const [activeId, setActiveId] = React.useState<string | null>(null);
   const [draft, setDraft] = React.useState("");
+  const [searchInput, setSearchInput] = React.useState("");
   const [query, setQuery] = React.useState("");
+  const debouncedSearch = useDebounce(searchInput, 300);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional
+  React.useEffect(() => { setQuery(debouncedSearch); }, [debouncedSearch]);
   const [typing, setTyping] = React.useState(false);
   const scrollRef = React.useRef<HTMLDivElement>(null);
 
@@ -171,8 +176,8 @@ export default function MessagesPage() {
           </div>
           <div className="p-3">
             <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search conversations…"
               startIcon={<Search />}
             />
@@ -365,6 +370,7 @@ export default function MessagesPage() {
               <div className="flex items-end gap-2 border-t border-border p-3">
                 <Popover
                   align="start"
+                  side="top"
                   trigger={
                     <Button variant="ghost" size="icon" aria-label="Emoji">
                       <Smile className="size-5" />

@@ -45,6 +45,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { useTeamMap } from "@/hooks/use-crm";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useCollection } from "@/hooks/use-storage";
 import { DEAL_STAGES } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
@@ -98,6 +99,7 @@ function DealsView() {
     DealStage | undefined
   >();
   const [deleting, setDeleting] = React.useState<Deal | null>(null);
+  const [searchInput, setSearchInput] = React.useState("");
 
   React.useEffect(() => {
     if (searchParams.get("new") === "1") {
@@ -123,6 +125,10 @@ function DealsView() {
     },
     initialSort: { key: "value", dir: "desc" },
   });
+
+  const debouncedSearch = useDebounce(searchInput, 300);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional
+  React.useEffect(() => { table.setQuery(debouncedSearch); }, [debouncedSearch]);
 
   const kanbanDeals = React.useMemo(() => {
     const q = table.query.trim().toLowerCase();
@@ -260,8 +266,8 @@ function DealsView() {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Input
-          value={table.query}
-          onChange={(e) => table.setQuery(e.target.value)}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Search deals…"
           startIcon={<Search />}
           className="sm:max-w-xs"

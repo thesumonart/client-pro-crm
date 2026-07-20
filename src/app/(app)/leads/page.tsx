@@ -32,7 +32,13 @@ import {
 import { EmptyState, NoResults } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -47,6 +53,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { useTeamMap } from "@/hooks/use-crm";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useCollection } from "@/hooks/use-storage";
 import { LEAD_SOURCE, LEAD_STAGES } from "@/lib/constants";
 import { KEYS } from "@/lib/storage";
@@ -91,6 +98,7 @@ function LeadsView() {
   const [stageFilter, setStageFilter] = React.useState<LeadStage | "all">(
     "all",
   );
+  const [searchInput, setSearchInput] = React.useState("");
 
   React.useEffect(() => {
     if (searchParams.get("new") === "1") {
@@ -117,6 +125,10 @@ function LeadsView() {
     },
     initialSort: { key: "createdAt", dir: "desc" },
   });
+
+  const debouncedSearch = useDebounce(searchInput, 300);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional
+  React.useEffect(() => { table.setQuery(debouncedSearch); }, [debouncedSearch]);
 
   const kanbanLeads = React.useMemo(() => {
     const q = table.query.trim().toLowerCase();
@@ -265,8 +277,8 @@ function LeadsView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 items-center gap-2">
           <Input
-            value={table.query}
-            onChange={(e) => table.setQuery(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search leads…"
             startIcon={<Search />}
             className="sm:max-w-xs"
@@ -274,17 +286,21 @@ function LeadsView() {
           {view === "table" && (
             <Select
               value={stageFilter}
-              onChange={(e) =>
-                setStageFilter(e.target.value as LeadStage | "all")
+              onValueChange={(v) =>
+                setStageFilter(v as LeadStage | "all")
               }
-              className="w-36"
             >
-              <option value="all">All stages</option>
-              {LEAD_STAGES.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
+              <SelectTrigger className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All stages</SelectItem>
+                {LEAD_STAGES.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           )}
         </div>

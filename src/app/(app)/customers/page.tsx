@@ -50,7 +50,13 @@ import { FileUpload } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { Tooltip } from "@/components/ui/popover";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -64,6 +70,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { useTeamMap } from "@/hooks/use-crm";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useDebounce } from "@/hooks/use-debounce";
 import { useCollection } from "@/hooks/use-storage";
 import { CUSTOMER_STATUS } from "@/lib/constants";
 import { downloadCsv } from "@/lib/export";
@@ -224,7 +231,12 @@ function CustomersView() {
     });
 
   const colSpan = 2 + [...visibleCols].length + 1;
-  const activeFilters = statusFilter !== "all" || table.query.length > 0;
+  const [searchInput, setSearchInput] = React.useState("");
+  const debouncedSearch = useDebounce(searchInput, 300);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional
+  React.useEffect(() => { table.setQuery(debouncedSearch); }, [debouncedSearch]);
+
+  const activeFilters = statusFilter !== "all" || searchInput.length > 0;
 
   return (
     <PageContainer>
@@ -260,31 +272,36 @@ function CustomersView() {
         <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center">
           <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
             <Input
-              value={table.query}
-              onChange={(e) => table.setQuery(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search customers…"
               startIcon={<Search />}
               className="sm:max-w-xs"
             />
             <Select
               value={statusFilter}
-              onChange={(e) =>
-                setStatusFilter(e.target.value as CustomerStatus | "all")
+              onValueChange={(v) =>
+                setStatusFilter(v as CustomerStatus | "all")
               }
-              className="sm:w-40"
             >
-              <option value="all">All statuses</option>
-              {Object.entries(CUSTOMER_STATUS).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v.label}
-                </option>
-              ))}
+              <SelectTrigger className="sm:w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                {Object.entries(CUSTOMER_STATUS).map(([k, v]) => (
+                  <SelectItem key={k} value={k}>
+                    {v.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
             {activeFilters && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => {
+                  setSearchInput("");
                   table.setQuery("");
                   setStatusFilter("all");
                 }}

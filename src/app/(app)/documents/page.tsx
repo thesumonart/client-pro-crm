@@ -42,7 +42,13 @@ import { EmptyState, NoResults } from "@/components/ui/empty-state";
 import { FileUpload } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -56,6 +62,7 @@ import {
 import { Tabs } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
 import { useCollection } from "@/hooks/use-storage";
+import { useDebounce } from "@/hooks/use-debounce";
 import { KEYS } from "@/lib/storage";
 import type {
   CrmDocument,
@@ -106,7 +113,11 @@ export default function DocumentsPage() {
   const { data: folders } = useCollection<FolderType>(KEYS.folders);
 
   const [view, setView] = React.useState<"grid" | "table">("grid");
+  const [searchInput, setSearchInput] = React.useState("");
   const [query, setQuery] = React.useState("");
+  const debouncedSearch = useDebounce(searchInput, 300);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: intentional
+  React.useEffect(() => { setQuery(debouncedSearch); }, [debouncedSearch]);
   const [activeFolder, setActiveFolder] = React.useState<
     string | "all" | "starred"
   >("all");
@@ -234,25 +245,29 @@ export default function DocumentsPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-1 items-center gap-2">
               <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search files…"
                 startIcon={<Search />}
                 className="sm:max-w-xs"
               />
               <Select
                 value={typeFilter}
-                onChange={(e) =>
-                  setTypeFilter(e.target.value as DocumentType | "all")
+                onValueChange={(v) =>
+                  setTypeFilter(v as DocumentType | "all")
                 }
-                className="w-32"
               >
-                <option value="all">All types</option>
-                <option value="pdf">PDF</option>
-                <option value="doc">Docs</option>
-                <option value="sheet">Sheets</option>
-                <option value="image">Images</option>
-                <option value="slide">Slides</option>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All types</SelectItem>
+                  <SelectItem value="pdf">PDF</SelectItem>
+                  <SelectItem value="doc">Docs</SelectItem>
+                  <SelectItem value="sheet">Sheets</SelectItem>
+                  <SelectItem value="image">Images</SelectItem>
+                  <SelectItem value="slide">Slides</SelectItem>
+                </SelectContent>
               </Select>
             </div>
             <Tabs
@@ -569,13 +584,18 @@ function MoveDialog({
         </DialogHeader>
         <DialogBody>
           <Field label="Destination folder">
-            <Select value={fid} onChange={(e) => setFid(e.target.value)}>
-              <option value="">No folder</option>
-              {folders.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
+            <Select value={fid} onValueChange={(v) => setFid(v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="No folder" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">No folder</SelectItem>
+                {folders.map((f) => (
+                  <SelectItem key={f.id} value={f.id}>
+                    {f.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </Field>
         </DialogBody>
