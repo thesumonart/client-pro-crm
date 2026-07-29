@@ -67,6 +67,23 @@ export const AXIS_STYLE = {
   fill: "var(--color-muted-foreground)",
 } as const;
 
+/** Returns true once the element has entered the viewport. */
+export function useInView(options?: IntersectionObserverInit) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [inView, setInView] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setInView(true); obs.disconnect(); } },
+      { threshold: 0.15, ...options },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return { ref, inView };
+}
+
 export function useChartColors() {
   return React.useMemo(
     () => [

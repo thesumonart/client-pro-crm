@@ -17,7 +17,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatCompactCurrency } from "@/lib/utils";
-import { AXIS_STYLE, ChartLegend, ChartTooltip } from "./chart-primitives";
+import { AXIS_STYLE, ChartLegend, ChartTooltip, useInView } from "./chart-primitives";
 
 const GRID = "var(--color-chart-grid)";
 
@@ -27,9 +27,10 @@ export function RevenueAreaChart({
 }: {
   data: { month: string; revenue: number; target: number }[];
 }) {
+  const { ref, inView } = useInView();
   return (
-    <div>
-      <ResponsiveContainer width="100%" height={260}>
+    <div ref={ref}>
+      {inView && <ResponsiveContainer width="100%" height={260}>
         <AreaChart
           data={data}
           margin={{ top: 8, right: 8, left: 4, bottom: 0 }}
@@ -85,7 +86,7 @@ export function RevenueAreaChart({
             fill="url(#revFill)"
           />
         </AreaChart>
-      </ResponsiveContainer>
+      </ResponsiveContainer>}
       <ChartLegend
         items={[
           { label: "Revenue", color: "var(--color-chart-1)" },
@@ -102,8 +103,10 @@ export function MonthlySalesChart({
 }: {
   data: { month: string; deals: number }[];
 }) {
+  const { ref, inView } = useInView();
   return (
-    <ResponsiveContainer width="100%" height={240}>
+    <div ref={ref}>
+    {inView && <ResponsiveContainer width="100%" height={240}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis
@@ -132,7 +135,8 @@ export function MonthlySalesChart({
           maxBarSize={36}
         />
       </BarChart>
-    </ResponsiveContainer>
+    </ResponsiveContainer>}
+    </div>
   );
 }
 
@@ -142,8 +146,10 @@ export function CustomerGrowthChart({
 }: {
   data: { month: string; customers: number }[];
 }) {
+  const { ref, inView } = useInView();
   return (
-    <ResponsiveContainer width="100%" height={240}>
+    <div ref={ref}>
+    {inView && <ResponsiveContainer width="100%" height={240}>
       <LineChart data={data} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
         <CartesianGrid vertical={false} stroke={GRID} />
         <XAxis
@@ -169,7 +175,8 @@ export function CustomerGrowthChart({
           }}
         />
       </LineChart>
-    </ResponsiveContainer>
+    </ResponsiveContainer>}
+    </div>
   );
 }
 
@@ -189,10 +196,11 @@ export function LeadSourcesChart({
 }) {
   const top = data.slice(0, 5);
   const total = top.reduce((s, d) => s + d.value, 0);
+  const { ref, inView } = useInView();
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row">
+    <div ref={ref} className="flex flex-col items-center gap-4 sm:flex-row">
       <div className="relative">
-        <ResponsiveContainer width={180} height={180}>
+        {inView && <ResponsiveContainer width={180} height={180}>
           <PieChart>
             <Pie
               data={top}
@@ -212,7 +220,7 @@ export function LeadSourcesChart({
             </Pie>
             <Tooltip content={<ChartTooltip />} />
           </PieChart>
-        </ResponsiveContainer>
+        </ResponsiveContainer>}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-2xl font-semibold tabular-nums">{total}</span>
           <span className="text-xs text-muted-foreground">Total leads</span>
@@ -243,8 +251,10 @@ export function TeamPerformanceChart({
 }: {
   data: { name: string; revenue: number }[];
 }) {
+  const { ref, inView } = useInView();
   return (
-    <ResponsiveContainer width="100%" height={Math.max(200, data.length * 40)}>
+    <div ref={ref}>
+    {inView && <ResponsiveContainer width="100%" height={Math.max(200, data.length * 40)}>
       <BarChart
         data={data}
         layout="vertical"
@@ -278,7 +288,8 @@ export function TeamPerformanceChart({
           maxBarSize={22}
         />
       </BarChart>
-    </ResponsiveContainer>
+    </ResponsiveContainer>}
+    </div>
   );
 }
 
@@ -288,8 +299,10 @@ export function PipelineChart({
 }: {
   data: { stage: string; value: number }[];
 }) {
+  const { ref, inView } = useInView();
   return (
-    <ResponsiveContainer width="100%" height={Math.max(180, data.length * 38)}>
+    <div ref={ref}>
+    {inView && <ResponsiveContainer width="100%" height={Math.max(180, data.length * 38)}>
       <BarChart
         data={data}
         layout="vertical"
@@ -323,6 +336,7 @@ export function PipelineChart({
           maxBarSize={22}
         />
       </BarChart>
-    </ResponsiveContainer>
+    </ResponsiveContainer>}
+    </div>
   );
 }
